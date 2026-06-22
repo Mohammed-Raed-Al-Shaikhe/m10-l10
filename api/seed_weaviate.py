@@ -10,7 +10,7 @@ import os
 import weaviate
 from sentence_transformers import SentenceTransformer
 
-URL = os.environ.get("WEAVIATE_URL", "http://localhost:8080")
+URL = os.environ.get("WEAVIATE_URL", "http://localhost:18080")
 EMBEDDER = "sentence-transformers/all-MiniLM-L6-v2"
 
 SCHEMA = {
