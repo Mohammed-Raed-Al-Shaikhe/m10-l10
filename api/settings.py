@@ -17,5 +17,5 @@ class Settings:
         self.neo4j_uri = os.environ.get("NEO4J_URI", "bolt://localhost:7687")
         self.neo4j_user = os.environ.get("NEO4J_USER", "neo4j")
         self.neo4j_password = os.environ.get("NEO4J_PASSWORD", "")
-        self.weaviate_url = os.environ.get("WEAVIATE_URL", "http://localhost:8080")
+        self.weaviate_url = os.environ.get("WEAVIATE_URL", "http://localhost:18080")
         self.web_origin = os.environ.get("WEB_ORIGIN", "http://localhost:3000")
