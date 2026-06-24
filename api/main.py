@@ -38,7 +38,21 @@ from .models import (
     RAGRequest,
     RAGResponse,
     UnsupportedQueryDetail,
+    LoginRequest,
+    LoginResponse,
 )
+
+from .auth import (
+    verify_api_key_or_jwt,
+    verify_jwt,
+    require_jwt,
+    create_access_token,
+)
+
+DEV_USER = {
+    "username": "admin",
+    "password": "password123",
+}
 
 
 @asynccontextmanager
@@ -95,9 +109,10 @@ app.add_middleware(
 )
 
 
-@app.post("/extract", response_model=ExtractResponse)
+@app.post("/extract")
 def extract(
     req: ExtractRequest,
+    auth=Depends(verify_api_key_or_jwt),
     nlp=Depends(get_nlp),
 ):
     entities = extract_entities(req.text, nlp)
@@ -224,3 +239,32 @@ def readyz(session=Depends(get_session), weaviate_client=Depends(get_weaviate)):
         )
 
     return detail
+
+
+@app.post("/auth/login", response_model=LoginResponse)
+def login(req: LoginRequest):
+
+    if (
+        req.username != DEV_USER["username"]
+        or req.password != DEV_USER["password"]
+    ):
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid credentials",
+        )
+
+    token = create_access_token(
+        subject=req.username
+    )
+
+    return LoginResponse(
+        access_token=token,
+        token_type="bearer",
+    )
+
+
+@app.get("/admin/echo")
+def admin_echo(
+    payload=Depends(require_jwt),
+):
+    return payload
